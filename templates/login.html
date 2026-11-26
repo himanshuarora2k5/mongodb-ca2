@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in - Placement Tracker</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pt-theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<style>
+.auth{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh}
+.art{position:relative;overflow:hidden;padding:56px 60px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;background:var(--panel)}
+.art h1{font-size:54px;line-height:1.02;max-width:520px;margin:18px 0 0}
+.art h1 em{color:var(--accent);font-style:italic}
+.art p{max-width:430px;color:var(--muted);font-size:15px;margin-top:20px}
+.funnel{display:flex;flex-direction:column;gap:9px;margin:36px 0}
+.funnel div{height:30px;background:var(--panel2);border-radius:3px;position:relative;overflow:hidden;width:0;animation:grow 1.3s cubic-bezier(.2,.8,.2,1) forwards}
+.funnel div::after{content:attr(data-l);position:absolute;left:12px;top:5px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);z-index:1}
+.funnel div i{position:absolute;inset:0;background:var(--accent);opacity:.9;transform-origin:left;animation:fill 2.2s .4s cubic-bezier(.2,.8,.2,1) both}
+.funnel div:nth-child(2) i{opacity:.7}.funnel div:nth-child(3) i{opacity:.5}.funnel div:nth-child(4) i{opacity:.32}
+@keyframes grow{to{width:var(--w)}} @keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.panel{display:flex;align-items:center;justify-content:center;padding:40px}
+.box{width:min(400px,100%)}
+.box h2{font-size:28px} .tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:22px 0 22px}
+.tabs button{background:none;border:0;padding:0 0 11px;cursor:pointer;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin:-4px 0 10px}
+.quick{margin-top:26px;border-top:1px dashed var(--line);padding-top:16px}
+.quick .btn{margin:6px 6px 0 0}
+.theme{position:absolute;top:18px;right:18px}
+@media(max-width:900px){.auth{grid-template-columns:1fr}.art{display:none}}
+</style>
+</head>
+<body>
+<div class="auth">
+  <section class="art">
+    <div><span class="eyebrow">CSE494 &middot; MongoDB mini project</span>
+      <h1>Every application, <em>accounted&nbsp;for.</em></h1>
+      <p>Log applications, rounds and deadlines. See exactly where your pipeline leaks, and let the database do the counting.</p></div>
+    <div class="funnel"><div style="--w:100%" data-l="Applied"><i></i></div><div style="--w:62%" data-l="Online test"><i></i></div><div style="--w:31%" data-l="Interview"><i></i></div><div style="--w:11%" data-l="Offer"><i></i></div></div>
+    <span class="muted mono" style="font-size:12px">Flask &middot; PyMongo &middot; MongoDB</span>
+  </section>
+  <section class="panel">
+    <button class="btn sm theme" id="themeBtn">Theme</button>
+    <div class="box">
+      <h2 id="title">Welcome back</h2>
+      <div class="tabs"><button class="on" data-m="in">Sign in</button><button data-m="up">Create account</button></div>
+      <form id="form" autocomplete="on">
+        <div class="field hide" id="fName"><label>Full name</label><input id="name" autocomplete="name"></div>
+        <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <div class="field hide" id="fBranch"><label>Branch</label><select id="branch"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>ME</option><option>Other</option></select></div>
+        <div class="err" id="err"></div>
+        <button class="btn primary" style="width:100%;justify-content:center;padding:11px" id="go">Sign in</button>
+      </form>
+      <div class="quick"><span class="lbl" style="display:block">Demo accounts (click to fill)</span>
+        <button class="btn sm" data-fill="demo@student.com|demo123">Student</button><button class="btn sm" data-fill="admin@placement.com|admin123">Admin</button></div>
+    </div>
+  </section>
+</div>
+<script>
+let mode = 'in';
+const $ = id => document.getElementById(id);
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('fName').classList.toggle('hide', m === 'in'); $('fBranch').classList.toggle('hide', m === 'in');
+  $('go').textContent = m === 'in' ? 'Sign in' : 'Create account';
+  $('title').textContent = m === 'in' ? 'Welcome back' : 'Join the tracker';
+  $('password').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  $('err').textContent = '';
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => {
+  const [e, p] = b.dataset.fill.split('|'); setMode('in'); $('email').value = e; $('password').value = p; $('email').focus();
+});
+$('themeBtn').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try{localStorage.setItem('pt-theme', t)}catch(e){} };
+$('form').onsubmit = async ev => {
+  ev.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+  const body = {email: $('email').value, password: $('password').value};
+  if (mode === 'up') { body.name = $('name').value; body.branch = $('branch').value; }
+  try {
+    const r = await fetch(mode === 'in' ? '/api/login' : '/api/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Something went wrong');
+    location.href = '/';
+  } catch (e) { $('err').textContent = e.message; $('go').disabled = false; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Tracker</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('pt-theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#/"><span class="mark">PT</span><span><b>Placement Tracker</b><small id="roleTag"></small></span></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <div class="tools"><button class="btn sm" id="bellBtn" title="Notifications"></button><button class="btn sm grow" id="kBtn" title="Search and commands">Search <kbd>Ctrl K</kbd></button></div>
+      <div class="live" id="liveTag"><i></i><span>connecting</span></div>
+      <div class="who"><div class="avatar" id="meAvatar">?</div><div><b id="meName"></b><small id="meEmail"></small></div></div>
+      <div class="actions"><button class="btn sm" id="themeBtn" title="Switch theme"></button><button class="btn sm" id="logoutBtn"></button></div>
+    </div>
+  </aside>
+  <main class="main" id="view"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="modal" id="modal"></div>
+<div class="pal" id="pal"><div class="palbox"><input id="palq" placeholder="Search, jump to a page, run a command..." autocomplete="off"><div id="pall"></div></div></div>
+<div class="toasts" id="toasts"></div>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

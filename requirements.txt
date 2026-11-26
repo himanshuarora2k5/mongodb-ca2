@@ -1,0 +1,4 @@
+pymongo>=4.7
+python-dotenv>=1.0
+flask>=3.0
+google-genai>=1.0
