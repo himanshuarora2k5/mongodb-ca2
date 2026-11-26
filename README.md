@@ -75,29 +75,6 @@ Open the admin in a normal window and the student in a private window.
 7. **Performance lab:** 100,000 documents examined, then 179, then 0 for the covered query. Run `py explain_demo.py` and show Compass > Explain Plan.
 8. `py validation_demo.py`: five rejections. Then, as the student, open `http://localhost:5000/api/admin/overview`: 403.
 9. Press **Ctrl+K** and search. Click **Remove simulated data** before you leave.
-
-## Design decisions (know these for the viva)
-
-- **One `users` collection with a `role` field** instead of separate student and admin collections: same login path, one unique email index, role checked per request.
-- **Rounds are embedded** in `applications`: bounded (at most 3 to 5), always read with their application, never queried alone. One read, atomic updates.
-- **Company is referenced** (`company_id`): thousands of applications point to one company and its data changes independently.
-- **`extras` sub-document**: job postings vary wildly (bond, stipend, work mode). A flexible corner inside a validated document is the honest answer to "why NoSQL here".
-- **Compound index `{student_id, status, applied_on:-1}`**: equality fields first, sort field last (ESR rule), so the index returns rows already sorted. A projection using only those fields is a **covered query** (0 documents examined).
-- **Group first, `$lookup` after**: conversion by sector groups 100k applications into about 300 company groups, then joins. The join runs 300 times, not 100,000.
-- **Correlated `$lookup` with a pipeline** in the student directory: per-student stats are computed only for the 15 rows on screen (sort and page first, then join).
-- **`$facet`** powers the dashboard and the admin overview: several result sets from one pass over the data.
-- **GridFS** for resumes: files are split into 128 KB chunks (`resumes.chunks`) with one record per file (`resumes.files`). Metadata (`student_id`) lives on the file record, with a unique index on it. The right tool for binary files over 16 MB documents, and neat even for small PDFs because the same API handles any size.
-- **Embedded history array** instead of a separate audit collection: it is bounded (a handful of status changes), always read together with the application, and written atomically with the status (`$set` + `$push` in one update). A separate collection would suit unbounded or cross-document audit logs.
-- **Capped collection + tailable cursor** for the live feed: fixed size, insertion order kept, readers block waiting for new documents. It works on a standalone mongod, unlike change streams.
-- **Partial unique index** `{drive_id, student_id}` (only documents that have a `drive_id`): one registration per student per drive, enforced by the database, not the app.
-- **Notifications** are written per eligible student with `insert_many`, and expire after 30 days through a second TTL index.
-- **TTL index** on `reminders.expireAt` (`expireAfterSeconds: 0`): documents delete themselves (the background task runs about every 60 s).
-- **Transactions and change streams are not used**: they need a replica set, and a standalone local mongod does not support them.
-- The data is synthetic. Patterns (higher CGPA means better odds, referrals convert better, applications ramp up recently) are planted by `seed.py`, so say that if asked.
-
-## If something breaks
-
-- `Cannot connect` or `ServerSelectionTimeoutError`: the MongoDB service is not running, or `MONGO_URI` is wrong.
-- Gemini error mentioning the model name: set `GEMINI_MODEL` in `.env` to a current Flash model from Google AI Studio.
+MODEL` in `.env` to a current Flash model from Google AI Studio.
 - `$dateDiff` or `$setWindowFields` unknown: your MongoDB is older than 5.0.
 - Port 5000 busy: set `PORT=5001` in `.env` and open that port instead.
